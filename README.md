@@ -1,4 +1,4 @@
-<img width="300" height="105" alt="image" src="https://github.com/user-attachments/assets/5820fb10-0aa6-4564-9bbb-0834e1f44669" /># 🚧 AI-Based Road Damage Detection System
+# 🚧 AI-Based Road Damage Detection System
 
 This project is an AI-powered system for detecting road surface damages such as potholes, cracks, and manholes using YOLOv11 object detection models through an interactive web interface.
 
