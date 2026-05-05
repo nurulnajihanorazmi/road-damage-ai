@@ -21,7 +21,7 @@ The full dataset is currently private and will be made available after submissio
 
 ## 📊 Dataset
 
-- Total images: **1050 images**
+- Total images: **1000 images**
 - Source: **Self-collected dataset**
 - Location: **Kuala Lumpur area**
 - Devices used:
