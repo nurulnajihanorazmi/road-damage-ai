@@ -8,29 +8,18 @@ import torch
 st.set_page_config(layout="wide")
 
 st.title("🚧 Road Damage Detection System")
+st.write("Comparison of YOLOv11s trained with and without data augmentation.")
 
 # ===== DEVICE CHECK =====
 device = "GPU" if torch.cuda.is_available() else "CPU"
 st.caption(f"Running on: {device}")
 
 # ===== LOAD MODELS =====
-model_n = YOLO("model/best_n_aug.pt")
-model_m = YOLO("model/best_s_aug.pt")
-
-model_aug = YOLO("model/best_n_aug.pt")
-model_noaug = YOLO("model/best_n_noaug.pt")
-
-# ===== SELECT MODE =====
-mode = st.selectbox(
-    "Select Comparison Mode",
-    [
-        "Step 1: Augmentation Comparison (YOLOv11n)",
-        "Step 2: Model Comparison (YOLOv11n vs YOLOv11s)"
-    ]
-)
+model_noaug = YOLO("model/best_yolov11s_noaug.pt")
+model_aug = YOLO("model/best_yolov11s_aug.pt")
 
 # ===== SAMPLE IMAGE =====
-st.subheader("Use Sample Image (Recommended for Demo)")
+st.subheader("Use Sample Image")
 
 sample = st.selectbox(
     "Choose a sample image",
@@ -64,7 +53,7 @@ if uploaded_file:
     file_bytes = np.asarray(bytearray(uploaded_file.read()), dtype=np.uint8)
     image = cv2.imdecode(file_bytes, 1)
 
-# ===== RUN =====
+# ===== RUN DETECTION =====
 if image is not None:
 
     st.subheader("Original Image")
@@ -72,96 +61,48 @@ if image is not None:
 
     col1, col2 = st.columns(2)
 
-    # ===============================
-    # 🟢 STEP 1: AUGMENTATION
-    # ===============================
-    if mode == "Step 1: Augmentation Comparison (YOLOv11n)":
+    # ===== NO AUG MODEL =====
+    start = time.time()
+    results_noaug = model_noaug(image, conf=0.25)
+    time_noaug = time.time() - start
 
-        # NO AUG
-        start = time.time()
-        results_noaug = model_noaug(image, conf=0.25)
-        time_noaug = time.time() - start
+    # ===== AUG MODEL =====
+    start = time.time()
+    results_aug = model_aug(image, conf=0.25)
+    time_aug = time.time() - start
 
-        # AUG
-        start = time.time()
-        results_aug = model_aug(image, conf=0.25)
-        time_aug = time.time() - start
+    # ===== DISPLAY NO AUG =====
+    with col1:
+        st.subheader("YOLOv11s (No Augmentation)")
+        st.image(results_noaug[0].plot(), width="stretch")
+        st.info(f"Inference Time: {time_noaug:.3f} sec ({device})")
 
-        with col1:
-            st.subheader("Without Augmentation")
-            st.image(results_noaug[0].plot(), width="stretch")
-            st.info(f"Inference Time: {time_noaug:.3f} sec ({device})")
+        boxes = results_noaug[0].boxes
 
-            boxes = results_noaug[0].boxes
-            if boxes is not None:
-                st.success(f"Detected {len(boxes)} object(s)")
-                for box in boxes:
-                    cls = int(box.cls[0])
-                    conf = float(box.conf[0])
-                    label = model_noaug.names[cls]
-                    st.write(f"{label}: {conf:.2f}")
-            else:
-                st.warning("No objects detected")
+        if boxes is not None and len(boxes) > 0:
+            st.success(f"Detected {len(boxes)} object(s)")
+            for box in boxes:
+                cls = int(box.cls[0])
+                conf = float(box.conf[0])
+                label = model_noaug.names[cls]
+                st.write(f"{label}: {conf:.2f}")
+        else:
+            st.warning("No objects detected")
 
-        with col2:
-            st.subheader("With Augmentation")
-            st.image(results_aug[0].plot(), width="stretch")
-            st.info(f"Inference Time: {time_aug:.3f} sec ({device})")
+    # ===== DISPLAY AUG =====
+    with col2:
+        st.subheader("YOLOv11s (With Augmentation)")
+        st.image(results_aug[0].plot(), width="stretch")
+        st.info(f"Inference Time: {time_aug:.3f} sec ({device})")
 
-            boxes = results_aug[0].boxes
-            if boxes is not None:
-                st.success(f"Detected {len(boxes)} object(s)")
-                for box in boxes:
-                    cls = int(box.cls[0])
-                    conf = float(box.conf[0])
-                    label = model_aug.names[cls]
-                    st.write(f"{label}: {conf:.2f}")
-            else:
-                st.warning("No objects detected")
+        boxes = results_aug[0].boxes
 
-    # ===============================
-    # 🔵 STEP 2: MODEL COMPARISON
-    # ===============================
-    else:
-
-        # YOLO11n
-        start = time.time()
-        results_n = model_n(image, conf=0.25)
-        time_n = time.time() - start
-
-        # YOLO11m
-        start = time.time()
-        results_m = model_m(image, conf=0.25)
-        time_m = time.time() - start
-
-        with col1:
-            st.subheader("YOLOv11n (Faster, Lightweight)")
-            st.image(results_n[0].plot(), width="stretch")
-            st.info(f"Inference Time: {time_n:.3f} sec ({device})")
-
-            boxes = results_n[0].boxes
-            if boxes is not None:
-                st.success(f"Detected {len(boxes)} object(s)")
-                for box in boxes:
-                    cls = int(box.cls[0])
-                    conf = float(box.conf[0])
-                    label = model_n.names[cls]
-                    st.write(f"{label}: {conf:.2f}")
-            else:
-                st.warning("No objects detected")
-
-        with col2:
-            st.subheader("YOLOv11s (More Stable, Accurate)")
-            st.image(results_m[0].plot(), width="stretch")
-            st.info(f"Inference Time: {time_m:.3f} sec ({device})")
-
-            boxes = results_m[0].boxes
-            if boxes is not None:
-                st.success(f"Detected {len(boxes)} object(s)")
-                for box in boxes:
-                    cls = int(box.cls[0])
-                    conf = float(box.conf[0])
-                    label = model_m.names[cls]
-                    st.write(f"{label}: {conf:.2f}")
-            else:
-                st.warning("No objects detected")
+        if boxes is not None and len(boxes) > 0:
+            st.success(f"Detected {len(boxes)} object(s)")
+            for box in boxes:
+                cls = int(box.cls[0])
+                conf = float(box.conf[0])
+                label = model_aug.names[cls]
+                st.write(f"{label}: {conf:.2f}")
+        else:
+            st.warning("No objects detected")

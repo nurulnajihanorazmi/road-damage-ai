@@ -8,10 +8,10 @@ import onnxruntime as ort
 image = cv2.imread("test_images/mixed_damage1.jpg")
 
 # ===== LOAD PT =====
-model_pt = YOLO("model/best_n_aug.pt")
+model_pt = YOLO("model/best_yolov11s_aug.pt")
 
 # ===== LOAD ONNX =====
-onnx_session = ort.InferenceSession("model/best_n_aug.onnx")
+onnx_session = ort.InferenceSession("model/best_yolov11s_aug.onnx")
 
 # ===== PREPROCESS =====
 def preprocess(image):

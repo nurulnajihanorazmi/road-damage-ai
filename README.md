@@ -2,13 +2,13 @@
 
 This project is an AI-powered system for detecting road surface damages such as potholes, cracks, and manholes using YOLOv11 object detection models through an interactive web interface.
 
-The system also enables comparative analysis of model architectures and data augmentation techniques to evaluate performance differences.
+The system focuses on analyzing the impact of data augmentation on model performance using a controlled experimental setup.
 
 ---
 
 ## 🎯 Objective
 
-To develop a computer vision system that can automatically detect and classify road surface damages to support smart road maintenance and infrastructure monitoring.
+To develop a computer vision system that can automatically detect and classify road surface damages and evaluate how data augmentation improves model generalization and performance.
 
 ---
 
@@ -70,26 +70,11 @@ Model training was performed using **Google Colab**:
 
 - Framework: **Ultralytics YOLOv11**
 - GPU acceleration enabled
-- Training includes:
-  - Data augmentation was applied during training to improve robustness against variations such as lighting, scale, and orientation.
-  - No augmentation is applied during inference.
+- Training strategy:
+   - With data augmentation
+   - Without data augmentation
 
----
-
-## 📌 Features
-
-1. 🔍 Road damage detection:
-   - Potholes
-   - Cracks
-   - Manholes
-
-2. 🔄 Data augmentation analysis:
-   - Compare YOLO11n trained with and without augmentation
-
-3. 🧠 Model comparison:
-   - Compare YOLO11n and YOLO11m (both trained with augmentation)
-
-4. 🖥️ Interactive Streamlit web interface for image-based inference
+👉 This allows a controlled comparison to isolate the effect of data augmentation.
 
 ---
 
@@ -97,21 +82,29 @@ Model training was performed using **Google Colab**:
 
 | Model | Purpose |
 |------|--------|
-| YOLO11n (No Augmentation) | Used to evaluate the impact of training without augmentation |
-| YOLO11n (Augmented) | Baseline model for performance evaluation |
-| YOLO11m (Augmented) | Larger model used for accuracy comparison |
+| YOLO11s (No Augmentation) | Baseline model |
+| YOLO11s (Augmented) | Improved model for comparison |
+
+---
+
+## 📊 Key Findings
+- Data augmentation significantly improves:
+   - Recall
+   - mAP performance
+- Non-augmented model shows:
+   - Slightly higher precision
+   - Lower generalization ability
+- Augmented model is more suitable for:
+   - Real-world deployment
 
 ---
 
 ## ⚡ Model Format Comparison
 
-A performance comparison was conducted between PyTorch (.pt) and ONNX runtime.
-
-### Results:
-- PyTorch (.pt): **0.8137 sec**  
-- ONNX Runtime: **0.2326 sec**  
-
-ONNX achieved approximately **3.5× faster inference** compared to PyTorch on CPU.
+- Performance comparison on CPU:
+   - PyTorch (.pt): 0.8128 sec
+   - ONNX Runtime: 0.2013 sec
+👉 ONNX achieved approximately **faster inference** compared to PyTorch on CPU.
 This highlights the importance of using optimized model formats for real-time deployment scenarios.
 
 ### OpenVINO (Discussion)
@@ -127,25 +120,29 @@ However, it is expected to outperform ONNX in CPU-based deployment scenarios.
 ---
 
 ## ⚡ CPU vs GPU Performance
+- GPU (Training)
+   - Faster training due to parallel processing
+- CPU (Inference)
+   - Slower but practical for deployment
 
-The project evaluates performance differences between CPU and GPU across training and inference stages.
+This project evaluates performance differences between CPU and GPU across training and inference stages.
 
-### GPU (Training Phase)
-Model training was conducted using **Google Colab GPU**, leveraging parallel processing capabilities to accelerate computation.  
-GPUs are highly efficient for deep learning tasks due to their ability to perform thousands of operations simultaneously, which significantly reduces training time, especially when using multiple epochs and large datasets.
+### GPU (Training & Inference in Colab)
+Model training and GPU-based inference were conducted using Google Colab GPU, leveraging parallel processing to accelerate computation.
+GPUs are highly efficient for deep learning tasks because they can perform thousands of operations simultaneously, which significantly reduces training time and inference latency.
 
-### CPU (Inference Phase)
-The deployed Streamlit application performs inference on a **local CPU environment**.  
-Unlike GPUs, CPUs process operations sequentially, resulting in slower inference times. All reported inference timings in this project are based on CPU execution.
+### CPU (Inference in Colab & Local Deployment)
+Inference was also tested on Colab CPU to provide a direct comparison with GPU results.
+Additionally, the deployed Streamlit application performs inference on a local CPU environment.
+Unlike GPUs, CPUs process operations sequentially, resulting in slower inference times. However, CPU-based deployment is more practical in real-world scenarios since it is widely accessible and does not require specialized hardware.
 
-### Performance Insight
-The results highlight a clear trade-off:
-- **GPU** is optimal for training and computationally intensive tasks  
-- **CPU** is sufficient for deployment and real-world usage, particularly when combined with optimized runtimes such as ONNX  
+---
 
-Although GPU inference was not implemented in this system, it is expected to further reduce latency compared to CPU-based inference.
-
-This demonstrates the importance of selecting appropriate hardware and runtime optimizations across different stages of the machine learning pipeline.
+## 🖥️ Features
+- 🔍 Road damage detection (3 classes)
+- 🔄 Data augmentation comparison
+- ⚡ Runtime performance comparison
+- 🖥️ Streamlit dashboard for inference
 
 ---
 
