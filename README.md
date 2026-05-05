@@ -1,4 +1,4 @@
-# 🚧 AI-Based Road Damage Detection System
+<img width="300" height="105" alt="image" src="https://github.com/user-attachments/assets/5820fb10-0aa6-4564-9bbb-0834e1f44669" /># 🚧 AI-Based Road Damage Detection System
 
 This project is an AI-powered system for detecting road surface damages such as potholes, cracks, and manholes using YOLOv11 object detection models through an interactive web interface.
 
@@ -102,8 +102,8 @@ Model training was performed using **Google Colab**:
 ## ⚡ Model Format Comparison
 
 - Performance comparison on CPU:
-   - PyTorch (.pt): 0.8128 sec
-   - ONNX Runtime: 0.2013 sec
+   - PyTorch (.pt): 0.9106 sec
+   - ONNX Runtime: 0.2430 sec
 👉 ONNX achieved approximately **faster inference** compared to PyTorch on CPU.
 This highlights the importance of using optimized model formats for real-time deployment scenarios.
 
